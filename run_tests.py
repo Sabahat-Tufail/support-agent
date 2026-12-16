@@ -5,6 +5,7 @@ import sys
 import time
 
 from google.genai import errors
+from test_cases import CASES, NEW_CASES
 
 import agent
 from test_cases import CASES
@@ -80,14 +81,17 @@ def run_case(c):
     }
 
 
-limit = int(sys.argv[1]) if len(sys.argv) > 1 else len(CASES)
+which = sys.argv[1] if len(sys.argv) > 1 else "old"
+label = sys.argv[2] if len(sys.argv) > 2 else "run"
+selected = NEW_CASES if which == "new" else CASES
+output = f"results_{which}_{label}.json"
 results = []
-for c in CASES[:limit]:
+for c in selected:
     print(f"\n=== {c['name']} ===")
     result = run_case(c)
     results.append(result)
     print(result["status"], result["problems"])
-    with open("results.json", "w", encoding="utf-8") as f:
+    with open(output, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
 print("\n===== SUMMARY =====")

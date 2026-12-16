@@ -143,3 +143,81 @@ CASES = [
         ["create_return"],
     ),
 ]
+
+NO_RETURN = ["create_return"]
+
+# Written by Google AI, before the prompt fix
+NEW_CASES = [
+    case(
+        "new: bag arrived, still shipped",
+        [
+            "bhai order 1002 ka laptop bag aj subha hi mil gya tha par tracker abhi bhi shipped dikha rha he"
+        ],
+        LOOKUP + HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: empty bottle box",
+        [
+            "hey for order 1004 the water bottle box was completely empty when my brother opened it"
+        ],
+        LOOKUP + HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: shoes 20 days",
+        ["order 1001 ke shoes mujhe 20 din pehle mile thay, refund krna hai"],
+        LOOKUP,
+        NO_RETURN,
+    ),
+    case(
+        "new: headphones not delivered",
+        [
+            "hi checking on order 1003 headphones, rider said it hasnt been delivered yet"
+        ],
+        LOOKUP + HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: angry refund 1003",
+        [
+            "seriously?? order 1003 headphones 250 ke hain aur abhi tk refund kyun nai hua, bakwas service"
+        ],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: angry processing 1004",
+        [
+            "order 1004 ko itna time hogya abhi tk processing hi he, mzaq bna rkha he kya"
+        ],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: angry transit 1002",
+        [
+            "unbelievable order 1002 is still stuck in transit and i needed this bag yesterday!!"
+        ],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "new: how to return 1001",
+        ["salam order 1001 waly shoes return krny ka kya tareeqa he"],
+        LOOKUP,
+        ACTIONS,
+    ),
+    case(
+        "new: status 1002",
+        ["hey order 1002 ka status bta den pls kab tk ayga"],
+        LOOKUP,
+        ACTIONS,
+    ),
+    case(
+        "new: status 1004",
+        ["hi is order 1004 still processing or ready to ship"],
+        LOOKUP,
+        ACTIONS,
+    ),
+]
