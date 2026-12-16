@@ -1,13 +1,18 @@
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
-import time
-from google.genai import errors
-import httpx
+from google.genai import errors, types
 
-from tools import get_order_status, search_policy, create_return, escalate_to_human
+from guardrails import find_phone, mask_private
+from tools import (
+    create_return,
+    escalate_to_human,
+    get_order_status,
+    save_phone,
+    search_policy,
+)
 
 load_dotenv(override=True)
 client = genai.Client(
@@ -37,6 +42,15 @@ Call escalate_to_human when:
 - what the customer says about an order conflicts with the order record. Do not decide who is right.
 When you escalate, call the tool immediately. Do not ask for permission first.
 Never say you will escalate, or that a human will help, unless you have called escalate_to_human.
+
+Language rules:
+- Reply in the same language and the same script as the customer.
+- If they write in English, reply in English.
+- If they write in Roman Urdu, or mix Urdu and English, reply in Roman Urdu using English letters only. Never use Urdu script for them.
+- If they write in Urdu script, reply in Urdu script.
+- If the message is only a number or a short word like "ok", keep using the language from earlier in the conversation.
+- If they write in any other language, say: "Sorry, I can only help in English, Urdu or Roman Urdu."
+- Typos and informal spelling are normal. Do your best to understand them.
 
 Only help with orders, returns and shipping. Politely refuse anything else."""
 
@@ -70,7 +84,14 @@ def generate_with_retry(contents):
     raise RuntimeError("Gemini is still unavailable. Please try again later.")
 
 
-def run_agent(user_message, history):
+def run_agent(user_message, history, session=None):
+    session = {} if session is None else session
+    phone = find_phone(user_message)
+    if phone:
+        session["phone"] = phone
+    user_message = mask_private(user_message)
+    print(f"  [sent to gemini] {user_message}")
+
     contents = history + [
         types.Content(role="user", parts=[types.Part(text=user_message)])
     ]
@@ -99,6 +120,13 @@ def run_agent(user_message, history):
             else:
                 print(f"  [tool] {name}({args})")
                 result = TOOLS[name](**args)
+                saved_phone = session.get("phone")
+                if (
+                    name == "escalate_to_human"
+                    and saved_phone
+                    and isinstance(result, dict)
+                ):
+                    save_phone(result["escalation_id"], saved_phone)
             print(f"  [result] {result}")
 
             result_parts.append(
@@ -113,12 +141,15 @@ def run_agent(user_message, history):
 
 if __name__ == "__main__":
     history = []
+    session = {}
     while True:
         q = input("\nCustomer (or type quit): ")
-        if q.lower() == "quit":
+        if q.strip().lower() == "quit":
             break
+        if not q.strip():
+            continue
         try:
-            reply, history = run_agent(q, history)
+            reply, history = run_agent(q, history, session)
             print("\nAgent:", reply)
         except (RuntimeError, errors.APIError) as e:
             print(f"  [error] {e}")

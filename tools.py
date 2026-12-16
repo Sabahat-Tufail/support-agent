@@ -78,7 +78,7 @@ def ensure_tables(cur):
         "CREATE TABLE IF NOT EXISTS returns (order_id INTEGER PRIMARY KEY, reason TEXT)"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS escalations (id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT)"
+        "CREATE TABLE IF NOT EXISTS escalations (id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT,phone TEXT)"
     )
 
 
@@ -111,9 +111,22 @@ def escalate_to_human(reason: str) -> dict:
     cur = conn.cursor()
     ensure_tables(cur)
     cur.execute("INSERT INTO escalations (reason) VALUES (?)", (reason,))
+    escalation_id = cur.lastrowid
     conn.commit()
     conn.close()
-    return {"success": "A human agent will contact the customer."}
+    return {
+        "success": "A human agent will contact the customer.",
+        "escalation_id": escalation_id,
+    }
+
+
+def save_phone(escalation_id, phone):
+    conn = sqlite3.connect("store.db")
+    conn.execute(
+        "UPDATE escalations SET phone = ? WHERE id = ?", (phone, escalation_id)
+    )
+    conn.commit()
+    conn.close()
 
 
 if __name__ == "__main__":
