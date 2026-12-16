@@ -110,9 +110,9 @@ To run the tests (they reset the database):
 
 ```powershell
 python guardrails.py
-python run_tests.py old run1
-python run_tests.py new run1
-python run_tests.py round3 run1
+python -m evals.run_tests old run1
+python -m evals.run_tests new run1
+python -m evals.run_tests round3 run1
 ```
 
 ## Next steps

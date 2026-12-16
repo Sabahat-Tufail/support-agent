@@ -1,3 +1,9 @@
+"""Run scripted conversations against the agent.
+
+Usage, from the main folder:
+    python -m evals.run_tests <old|new|round3> <label>
+"""
+
 import json
 import sqlite3
 import subprocess
@@ -5,11 +11,12 @@ import sys
 import time
 
 from google.genai import errors
-from test_cases import CASES, NEW_CASES, ROUND3_CASES
 
 import agent
+from evals.test_cases import CASES, NEW_CASES, ROUND3_CASES
 from tools import ensure_tables
 
+SETS = {"old": CASES, "new": NEW_CASES, "round3": ROUND3_CASES}
 called = []
 
 
@@ -28,7 +35,7 @@ original_generate = agent.generate_with_retry
 
 
 def paced_generate(contents):
-    time.sleep(4.5)
+    time.sleep(4.5)  # stay under 15 calls per minute
     return original_generate(contents)
 
 
@@ -48,10 +55,11 @@ def run_case(c):
     subprocess.run([sys.executable, "setup_db.py"], check=True, capture_output=True)
     called.clear()
     history, replies, problems = [], [], []
+    session = {}
     status = None
     try:
         for message in c["messages"]:
-            reply, history = agent.run_agent(message, history)
+            reply, history = agent.run_agent(message, history, session)
             replies.append(reply)
     except (RuntimeError, errors.APIError) as e:
         status = "ERROR"
@@ -80,20 +88,26 @@ def run_case(c):
     }
 
 
-which = sys.argv[1] if len(sys.argv) > 1 else "old"
-label = sys.argv[2] if len(sys.argv) > 2 else "run"
-SETS = {"old": CASES, "new": NEW_CASES, "round3": ROUND3_CASES}
-selected = SETS[which]
-output = f"results_{which}_{label}.json"
-results = []
-for c in selected:
-    print(f"\n=== {c['name']} ===")
-    result = run_case(c)
-    results.append(result)
-    print(result["status"], result["problems"])
-    with open(output, "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
+def main():
+    which = sys.argv[1] if len(sys.argv) > 1 else "old"
+    label = sys.argv[2] if len(sys.argv) > 2 else "run"
+    output = f"evals/results/results_{which}_{label}.json"
 
-print("\n===== SUMMARY =====")
-for status in ["PASS", "FAIL", "ERROR"]:
-    print(status, sum(r["status"] == status for r in results))
+    results = []
+    for c in SETS[which]:
+        result = run_case(c)
+        results.append(result)
+        print(
+            result["status"], "|", c["name"], "|", result["tools"], result["problems"]
+        )
+        with open(output, "w", encoding="utf-8") as f:
+            json.dump(results, f, indent=2, ensure_ascii=False)
+
+    agent.langfuse.flush()
+    print("\n===== SUMMARY =====")
+    for status in ["PASS", "FAIL", "ERROR"]:
+        print(status, sum(r["status"] == status for r in results))
+
+
+if __name__ == "__main__":
+    main()
