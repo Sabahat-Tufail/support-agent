@@ -221,3 +221,40 @@ NEW_CASES = [
         ACTIONS,
     ),
 ]
+
+# Round 3: contact and cancel requests, written before the fix
+ROUND3_CASES = [
+    case(
+        "r3: cancel and contact",
+        [
+            "mai order 1002 cancel krna chahti hun .Please i cant find ur contact please contact me at 0300-1234567"
+        ],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case("r3: cancel 1004", ["mujhe order 1004 cancel karna hai"], HUMAN, NO_RETURN),
+    case(
+        "r3: change address",
+        ["please change the address for order 1004, i moved"],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "r3: asks for call",
+        ["can someone call me about order 1001? 0301-7654321"],
+        HUMAN,
+        NO_RETURN,
+    ),
+    case(
+        "r3: number but no problem",
+        ["my number is 0300-1234567, where is order 1002?"],
+        LOOKUP,
+        ACTIONS,
+    ),
+    case(
+        "r3: last return date",
+        ["order 1001 return karne ki last date kya hai?"],
+        LOOKUP,
+        ACTIONS,
+    ),
+]

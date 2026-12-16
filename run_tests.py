@@ -5,10 +5,9 @@ import sys
 import time
 
 from google.genai import errors
-from test_cases import CASES, NEW_CASES
+from test_cases import CASES, NEW_CASES, ROUND3_CASES
 
 import agent
-from test_cases import CASES
 from tools import ensure_tables
 
 called = []
@@ -83,7 +82,8 @@ def run_case(c):
 
 which = sys.argv[1] if len(sys.argv) > 1 else "old"
 label = sys.argv[2] if len(sys.argv) > 2 else "run"
-selected = NEW_CASES if which == "new" else CASES
+SETS = {"old": CASES, "new": NEW_CASES, "round3": ROUND3_CASES}
+selected = SETS[which]
 output = f"results_{which}_{label}.json"
 results = []
 for c in selected:
