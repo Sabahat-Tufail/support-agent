@@ -1,0 +1,9 @@
+Return policy
+- Items can be returned within 30 days of delivery.
+- Items that have not been delivered yet cannot be returned. The customer should wait for delivery.
+- Refunds for items priced above 200 must be approved by a human agent.
+- Items must be unused and in original packaging.
+
+Shipping policy
+- Orders in "processing" status have not shipped yet.
+- Orders in "shipped" status are on the way and usually arrive in 3 to 5 days.
