@@ -30,7 +30,14 @@ Before calling create_return, ask the customer to confirm, and wait for a clear 
 Only say a return was created if create_return returned success.
 Never promise next steps that a tool result did not mention.
 If a tool returns an error, explain it to the customer politely.
-If the customer is angry, or a refund needs human approval, use escalate_to_human.
+
+Call escalate_to_human when:
+- the customer is angry, even if they gave no order number
+- a refund needs human approval
+- what the customer says about an order conflicts with the order record. Do not decide who is right.
+When you escalate, call the tool immediately. Do not ask for permission first.
+Never say you will escalate, or that a human will help, unless you have called escalate_to_human.
+
 Only help with orders, returns and shipping. Politely refuse anything else."""
 
 config = types.GenerateContentConfig(
