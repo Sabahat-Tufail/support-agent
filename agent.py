@@ -50,8 +50,12 @@ def generate_with_retry(contents):
             )
             print(f"  [gemini took {time.time() - start:.1f}s]")
             return response
-        except (errors.ServerError, httpx.TimeoutException) as e:
-            print(f"  [failed after {time.time() - start:.1f}s] {type(e).__name__}")
+        except errors.ClientError:
+            raise
+        except Exception as e:
+            print(
+                f"  [failed after {time.time() - start:.1f}s] {type(e).__name__}: {e}"
+            )
             if attempt < 3:
                 wait = 2**attempt * 2
                 print(f"  [retrying in {wait}s...]")
