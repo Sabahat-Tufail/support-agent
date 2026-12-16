@@ -1,9 +1,11 @@
 import os
 import time
+import uuid
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+from langfuse import get_client, propagate_attributes
 
 from guardrails import find_phone, mask_private
 from tools import (
@@ -15,6 +17,7 @@ from tools import (
 )
 
 load_dotenv(override=True)
+langfuse = get_client()
 client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY"),
     http_options=types.HttpOptions(timeout=15000),
@@ -65,40 +68,66 @@ config = types.GenerateContentConfig(
 
 
 def generate_with_retry(contents):
+    """Call Gemini, record it in Langfuse, and retry temporary failures."""
     for attempt in range(4):
-        start = time.time()
         try:
-            response = client.models.generate_content(
-                model=MODEL, contents=contents, config=config
-            )
-            print(f"  [gemini took {time.time() - start:.1f}s]")
+            with langfuse.start_as_current_observation(
+                as_type="generation",
+                name="gemini",
+                model=MODEL,
+                input=contents[-1].model_dump(mode="json", exclude_none=True),
+            ) as generation:
+                response = client.models.generate_content(
+                    model=MODEL, contents=contents, config=config
+                )
+                calls = response.function_calls
+                if calls:
+                    output = [{"tool": c.name, "args": c.args} for c in calls]
+                else:
+                    output = response.text
+                usage = response.usage_metadata
+                generation.update(
+                    output=output,
+                    usage_details={
+                        "input": (usage.prompt_token_count or 0) if usage else 0,
+                        "output": (usage.candidates_token_count or 0) if usage else 0,
+                    },
+                )
             return response
         except errors.ClientError:
             raise
-        except Exception as e:
-            print(
-                f"  [failed after {time.time() - start:.1f}s] {type(e).__name__}: {e}"
-            )
+        except Exception:
             if attempt < 3:
-                wait = 2**attempt * 2
-                print(f"  [retrying in {wait}s...]")
-                time.sleep(wait)
+                time.sleep(2**attempt * 2)
     raise RuntimeError("Gemini is still unavailable. Please try again later.")
 
 
 def run_agent(user_message, history, session=None):
+    """Handle one customer message. Returns the reply and the updated history."""
     session = {} if session is None else session
+    session.setdefault("id", uuid.uuid4().hex)
     phone = find_phone(user_message)
     if phone:
         session["phone"] = phone
+    # Mask first, so Gemini and Langfuse never see the real number
     user_message = mask_private(user_message)
-    print(f"  [sent to gemini] {user_message}")
 
+    with langfuse.start_as_current_observation(
+        as_type="agent", name="support-agent", input=user_message
+    ) as trace:
+        with propagate_attributes(session_id=session["id"]):
+            reply, new_history = run_loop(user_message, history, session)
+        trace.update(output=reply)
+    return reply, new_history
+
+
+def run_loop(user_message, history, session):
+    """Let Gemini call tools until it has a reply, up to MAX_STEPS."""
     contents = history + [
         types.Content(role="user", parts=[types.Part(text=user_message)])
     ]
 
-    for step in range(MAX_STEPS):
+    for _ in range(MAX_STEPS):
         response = generate_with_retry(contents)
         calls = response.function_calls
         if not calls:
@@ -120,8 +149,11 @@ def run_agent(user_message, history, session=None):
             if name not in TOOLS:
                 result = {"error": f"Unknown tool: {name}"}
             else:
-                print(f"  [tool] {name}({args})")
-                result = TOOLS[name](**args)
+                with langfuse.start_as_current_observation(
+                    as_type="tool", name=name, input=args
+                ) as tool_step:
+                    result = TOOLS[name](**args)
+                    tool_step.update(output=result)
                 saved_phone = session.get("phone")
                 if (
                     name == "escalate_to_human"
@@ -129,7 +161,6 @@ def run_agent(user_message, history, session=None):
                     and isinstance(result, dict)
                 ):
                     save_phone(result["escalation_id"], saved_phone)
-            print(f"  [result] {result}")
 
             result_parts.append(
                 types.Part.from_function_response(
@@ -158,3 +189,4 @@ if __name__ == "__main__":
             print(
                 "\nAgent: Sorry, our system is busy. Please try again in a few minutes."
             )
+    langfuse.flush()
