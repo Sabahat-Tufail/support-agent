@@ -7,3 +7,8 @@ Return policy
 Shipping policy
 - Orders in "processing" status have not shipped yet.
 - Orders in "shipped" status are on the way and usually arrive in 3 to 5 days.
+
+
+Cancellation policy
+- Orders in "processing" status can be cancelled, but only by a human agent.
+- Orders in "shipped" status cannot be cancelled. The customer can return the item after delivery.

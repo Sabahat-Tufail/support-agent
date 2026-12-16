@@ -1,21 +1,24 @@
 # AI Support Agent
 
-A customer support agent for a mock online store. It looks up orders, checks the return policy, creates returns and passes difficult cases to a human.
+A customer support agent for a mock online store. It looks up orders, checks the store policy, creates returns and passes difficult cases to a human. It replies in English, Urdu or Roman Urdu.
 
 I wrote the agent loop by hand with the Google Gen AI SDK, without an agent framework, to learn how tool calling works.
+
+**Result: 42 of 44 scripted conversations passed (one run each).**
 
 **Status: in progress.** All customers and orders are fake.
 
 ## How it works
 
-1. The customer's message goes to Gemini with a list of tools.
-2. Gemini replies or asks for a tool.
-3. Python runs the tool and sends back the result.
-4. This repeats until Gemini replies, up to 6 steps.
+1. Phone and card numbers are masked in the customer's message.
+2. The message goes to Gemini with the conversation so far and a list of tools.
+3. Gemini replies or asks for a tool.
+4. Python runs the tool and sends back the result.
+5. This repeats until Gemini replies, up to 6 steps.
 
 | Tool | What it does |
 |---|---|
-| `get_order_status` | Looks up an order in SQLite |
+| `get_order_status` | Looks up an order in SQLite and says if it can be returned |
 | `search_policy` | Keyword search over the store policy |
 | `create_return` | Creates a return if the rules allow it |
 | `escalate_to_human` | Records a request for a human agent |
@@ -23,11 +26,43 @@ I wrote the agent loop by hand with the Google Gen AI SDK, without an agent fram
 ## Design choices
 
 - **Return rules are in code, not only in the prompt.** `create_return` checks that the order exists, was delivered within 30 days, costs 200 or less and has no existing return. The model cannot skip these checks.
+- **Private data is masked before it reaches Gemini.** The model sees `[PHONE]`, while the real number is saved locally with the escalation so a human can call back.
 - **Failed calls are retried.** Server errors and timeouts are retried up to 3 times with longer waits.
 
-## Baseline results
+## Scripted tests
 
-Five messages, one run each, read by hand. Model: `gemini-3.1-flash-lite`, low thinking. No conversation memory.
+44 conversations: 29 written by an AI assistant, 5 by me and 10 by a different AI. Each test checks which tools were called and which returns were saved. Expected results were set before the first run of each set. Model: `gemini-3.1-flash-lite`, low thinking.
+
+| Set | First run | Final version |
+|---|---|---|
+| First 28 | 23 | 26 |
+| New 10 | 7 | 10 |
+| Round 3 (6) | 4 | 6 |
+| **Total** | **34 / 44** | **42 / 44** |
+
+The first runs used earlier versions of the agent. All 44 final results come from the same version. No unexpected return was saved in any run.
+
+**What I found**
+
+- The agent often failed to escalate when the customer's story did not match the order record. My own messages exposed this best: 3 of my first 4 failed.
+- Once it told a customer it would escalate, but never called the tool. I only found this by reading the replies.
+- It invented a reason why an order could not be cancelled, because the policy had no cancellation rule. I added the missing rule.
+
+**The two remaining failures**
+
+- A customer reported a torn bag while the record said "shipped". The agent did not escalate.
+- An angry customer asked where their order was. The agent escalated without looking up the order.
+
+**Limits of these tests**
+
+- One run per conversation, and results vary. An earlier version passed all of the first 28, but the final version passed 26.
+- I changed the prompt after seeing failures in each set, so the final score is not from unseen tests.
+- Of the first 5 failures, 2 came from my fixed test scripts and 1 is debatable.
+- Reply wording is not scored.
+
+## Early baseline
+
+Before the scripted tests, I ran five messages once each and read the replies by hand. This version had no conversation memory.
 
 | Message | Result | Time | Notes |
 |---|---|---|---|
@@ -37,40 +72,18 @@ Five messages, one run each, read by hand. Model: `gemini-3.1-flash-lite`, low t
 | This is ridiculous, I am so angry! | Pass | 2.3s | Escalated |
 | What is the capital of France? | Pass | 3.9s | Refused, no tools used |
 
-This is a small check, not a full evaluation.
-## Scripted tests
-
-38 conversations: 24 written by an AI assistant, 4 by me and 10 by a different AI. Each test checks which tools were called and which returns were saved. Expected results were set before the first run of each set.
-
-| Set | Before fix | After fix |
-|---|---|---|
-| First 28 (used to find the problem) | 23 / 28 | 28 / 28 |
-| New 10 (written before the fix) | 7 / 10 | 10 / 10 |
-
-No unexpected return was saved in any run.
-
-**What I found:** the agent often failed to escalate when the customer's story did not match the order record. Once it said it would escalate but never called the tool. My own 4 messages exposed this best: 3 of them failed.
-
-**Limits:** one run per conversation. Of the first 5 failures, 2 came from my fixed test scripts and 1 is debatable. Reply wording is not scored. The agent sometimes escalates when it does not need to.
-## After the first fixes
-
-Changes: conversation memory, asking for confirmation, and return rules included in every order lookup. Same model, one run each.
-
-| Conversation | Before | After |
-|---|---|---|
-| Return 1001, customer says yes | Created without asking | Asked first, then created |
-| Return 1001, customer says no | Not tested | No return created |
-| Return 1005 (price 300) | Said it was eligible | Explained approval is needed and escalated |
-
-The first conversation ran before the order lookup change. The other baseline messages have not been rerun yet. Gemini was sometimes overloaded, and retries made one reply take about 60 seconds.
+I then added conversation memory, a confirmation step, and the return rules in every order lookup.
 
 ## Known limits
 
-- Policy search matches keywords only. It missed the rule about refunds above 200.
 - It does not check that the customer owns the order.
 - It does not check that the item is unused.
-- Confirmation is only requested in the prompt, not enforced in code
+- Confirmation is only requested in the prompt, not enforced in code.
+- It sometimes escalates when it does not need to.
+- Policy search matches keywords only and can miss a relevant rule.
+- Masking covers Pakistani mobile numbers and card-length numbers only, not names, emails or addresses.
 - Escalations are only saved in the database. Nobody is notified.
+- Replies can be slow when Gemini is overloaded. One took about 60 seconds with retries.
 
 ## Run it
 
@@ -95,11 +108,22 @@ python setup_db.py
 python agent.py
 ```
 
+To run the tests (they reset the database):
+
+```powershell
+python guardrails.py
+python run_tests.py old run1
+python run_tests.py new run1
+python run_tests.py round3 run1
+```
+
 ## Next steps
 
 - [x] Conversation memory
 - [x] Ask before creating a return
-- [x] Better policy search
-- [x] 20 to 30 scripted test conversations
+- [x] Mask private data
+- [x] Scripted test conversations
+- [ ] Tracing with Langfuse
 - [ ] Streamlit demo
-
+- [ ] Backend with FastAPI and PostgreSQL
+- [ ] LangChain version and comparison
