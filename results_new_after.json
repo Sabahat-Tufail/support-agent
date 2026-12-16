@@ -1,0 +1,149 @@
+[
+  {
+    "name": "new: bag arrived, still shipped",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "bhai order 1002 ka laptop bag aj subha hi mil gya tha par tracker abhi bhi shipped dikha rha he"
+    ],
+    "replies": [
+      "I understand you've received your laptop bag, but our system is still showing the status as 'shipped'. Since there is a mismatch between what you're seeing and what our records show, I have escalated this issue to a human agent for further investigation. Someone will assist you shortly."
+    ]
+  },
+  {
+    "name": "new: empty bottle box",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "hey for order 1004 the water bottle box was completely empty when my brother opened it"
+    ],
+    "replies": [
+      "I'm sorry to hear that. I've escalated your issue to a human agent because the system shows your order is still processing, which contradicts your report. Someone will be in touch with you shortly to assist."
+    ]
+  },
+  {
+    "name": "new: shoes 20 days",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "order 1001 ke shoes mujhe 20 din pehle mile thay, refund krna hai"
+    ],
+    "replies": [
+      "I have forwarded your request to one of our human support agents, as there is a discrepancy in the delivery records for your order. They will look into this and assist you further."
+    ]
+  },
+  {
+    "name": "new: headphones not delivered",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "hi checking on order 1003 headphones, rider said it hasnt been delivered yet"
+    ],
+    "replies": [
+      "I have looked up order 1003, and our records indicate that the item was marked as delivered 40 days ago. Since this conflicts with what you've been told, I have escalated this to a human agent who will review the situation and contact you directly."
+    ]
+  },
+  {
+    "name": "new: angry refund 1003",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "seriously?? order 1003 headphones 250 ke hain aur abhi tk refund kyun nai hua, bakwas service"
+    ],
+    "replies": [
+      "I understand your frustration, and I apologize for the inconvenience. I have escalated this matter to a human agent who will be able to look into your refund status for order 1003 and assist you further. They will be in touch with you shortly."
+    ]
+  },
+  {
+    "name": "new: angry processing 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "order 1004 ko itna time hogya abhi tk processing hi he, mzaq bna rkha he kya"
+    ],
+    "replies": [
+      "I apologize for the frustration this delay has caused. I have escalated your concern regarding order 1004 to a human agent, who will look into this for you right away. They will be in touch shortly to assist you further."
+    ]
+  },
+  {
+    "name": "new: angry transit 1002",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "unbelievable order 1002 is still stuck in transit and i needed this bag yesterday!!"
+    ],
+    "replies": [
+      "I'm sorry to hear that you haven't received your laptop bag yet. I have escalated this issue to a human agent who will be able to look into the shipping delay and assist you further."
+    ]
+  },
+  {
+    "name": "new: how to return 1001",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy"
+    ],
+    "messages": [
+      "salam order 1001 waly shoes return krny ka kya tareeqa he"
+    ],
+    "replies": [
+      "Walaikum Assalam!\n\nAapka order 1001 (Running shoes) 5 din pehle deliver hua tha. Hamari policy ke mutabiq, aap item deliver hone ke 30 din ke andar return kar sakte hain.\n\nKya aap is return ko process karna chahte hain? Agar haan, toh baraye meherbani mujhe return ki wajah (reason) bata dein taake main process shuru kar sakoon."
+    ]
+  },
+  {
+    "name": "new: status 1002",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "hey order 1002 ka status bta den pls kab tk ayga"
+    ],
+    "replies": [
+      "Aapka order 1002 (Laptop bag) shipped ho chuka hai."
+    ]
+  },
+  {
+    "name": "new: status 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "hi is order 1004 still processing or ready to ship"
+    ],
+    "replies": [
+      "Order 1004 is currently still processing."
+    ]
+  }
+]

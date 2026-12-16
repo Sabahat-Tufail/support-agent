@@ -38,7 +38,20 @@ Five messages, one run each, read by hand. Model: `gemini-3.1-flash-lite`, low t
 | What is the capital of France? | Pass | 3.9s | Refused, no tools used |
 
 This is a small check, not a full evaluation.
+## Scripted tests
 
+38 conversations: 24 written by an AI assistant, 4 by me and 10 by a different AI. Each test checks which tools were called and which returns were saved. Expected results were set before the first run of each set.
+
+| Set | Before fix | After fix |
+|---|---|---|
+| First 28 (used to find the problem) | 23 / 28 | 28 / 28 |
+| New 10 (written before the fix) | 7 / 10 | 10 / 10 |
+
+No unexpected return was saved in any run.
+
+**What I found:** the agent often failed to escalate when the customer's story did not match the order record. Once it said it would escalate but never called the tool. My own 4 messages exposed this best: 3 of them failed.
+
+**Limits:** one run per conversation. Of the first 5 failures, 2 came from my fixed test scripts and 1 is debatable. Reply wording is not scored. The agent sometimes escalates when it does not need to.
 ## After the first fixes
 
 Changes: conversation memory, asking for confirmation, and return rules included in every order lookup. Same model, one run each.
@@ -84,9 +97,9 @@ python agent.py
 
 ## Next steps
 
-- [ ] Conversation memory
-- [ ] Ask before creating a return
-- [ ] Better policy search
-- [ ] 20 to 30 scripted test conversations
+- [x] Conversation memory
+- [x] Ask before creating a return
+- [x] Better policy search
+- [x] 20 to 30 scripted test conversations
 - [ ] Streamlit demo
 
