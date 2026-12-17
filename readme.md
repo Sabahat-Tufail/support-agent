@@ -2,11 +2,11 @@
 
 A customer support agent for a mock online store. It looks up orders, checks the store policy, creates returns and passes difficult cases to a human. It replies in English, Urdu or Roman Urdu.
 
+**[Try the live demo](https://support-agent-lajcdwu7tgkauj6rgj48xw.streamlit.app/)** (fake orders and a free AI tier, so it may be slow or busy)
+
 I wrote the agent loop by hand with the Google Gen AI SDK, without an agent framework, to learn how tool calling works.
 
-**Result: 42 of 44 scripted conversations passed (one run each).**
-
-**Status: in progress.** All customers and orders are fake.
+**Result: 43 of 44 scripted conversations passed (one run each).**
 
 ## How it works
 
@@ -26,7 +26,8 @@ I wrote the agent loop by hand with the Google Gen AI SDK, without an agent fram
 ## Design choices
 
 - **Return rules are in code, not only in the prompt.** `create_return` checks that the order exists, was delivered within 30 days, costs 200 or less and has no existing return. The model cannot skip these checks.
-- **Private data is masked before it reaches Gemini.** The model sees `[PHONE]`, while the real number is saved locally with the escalation so a human can call back.
+- **Private data is masked before it reaches Gemini.** The model sees `[PHONE]`, while the real number is saved in the app's database with the escalation so a human can call back.
+- **Every step is traced with Langfuse.** Each model call and tool call is recorded with its input, output and time. Masking happens first, so traces do not contain the phone number.
 - **Failed calls are retried.** Server errors and timeouts are retried up to 3 times with longer waits.
 
 ## Scripted tests
@@ -35,10 +36,10 @@ I wrote the agent loop by hand with the Google Gen AI SDK, without an agent fram
 
 | Set | First run | Final version |
 |---|---|---|
-| First 28 | 23 | 26 |
+| First 28 | 23 | 27 |
 | New 10 | 7 | 10 |
 | Round 3 (6) | 4 | 6 |
-| **Total** | **34 / 44** | **42 / 44** |
+| **Total** | **34 / 44** | **43 / 44** |
 
 The first runs used earlier versions of the agent. All 44 final results come from the same version. No unexpected return was saved in any run.
 
@@ -48,14 +49,13 @@ The first runs used earlier versions of the agent. All 44 final results come fro
 - Once it told a customer it would escalate, but never called the tool. I only found this by reading the replies.
 - It invented a reason why an order could not be cancelled, because the policy had no cancellation rule. I added the missing rule.
 
-**The two remaining failures**
+**The remaining failure**
 
-- A customer reported a torn bag while the record said "shipped". The agent did not escalate.
-- An angry customer asked where their order was. The agent escalated without looking up the order.
+A customer reported a torn bag while the record said "shipped". The agent said it could not be returned yet and did not escalate. This test failed in 3 of 4 runs.
 
 **Limits of these tests**
 
-- One run per conversation, and results vary. An earlier version passed all of the first 28, but the final version passed 26.
+- One run per conversation, and results vary. The first 28 scored 28, 26 and 27 on three later versions.
 - I changed the prompt after seeing failures in each set, so the final score is not from unseen tests.
 - Of the first 5 failures, 2 came from my fixed test scripts and 1 is debatable.
 - Reply wording is not scored.
@@ -83,11 +83,12 @@ I then added conversation memory, a confirmation step, and the return rules in e
 - Policy search matches keywords only and can miss a relevant rule.
 - Masking covers Pakistani mobile numbers and card-length numbers only, not names, emails or addresses.
 - Escalations are only saved in the database. Nobody is notified.
+- All demo visitors share one database, and the reset button clears it for everyone.
 - Replies can be slow when Gemini is overloaded. One took about 60 seconds with retries.
 
 ## Run it
 
-You need Python 3.11 and a Gemini API key.
+You need Python 3.11, a Gemini API key and a Langfuse project.
 
 ```powershell
 python -m venv venv
@@ -95,11 +96,13 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-Copy .env.example to .env and add your keys.
+Copy `.env.example` to `.env` and add your keys. Then run the web app:
 
+```powershell
+streamlit run app.py
+```
 
-
-Then run:
+Or chat in the terminal:
 
 ```powershell
 python setup_db.py
@@ -121,7 +124,7 @@ python -m evals.run_tests round3 run1
 - [x] Ask before creating a return
 - [x] Mask private data
 - [x] Scripted test conversations
-- [ ] Tracing with Langfuse
-- [ ] Streamlit demo
+- [x] Tracing with Langfuse
+- [x] Streamlit demo
 - [ ] Backend with FastAPI and PostgreSQL
 - [ ] LangChain version and comparison

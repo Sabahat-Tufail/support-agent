@@ -1,0 +1,89 @@
+[
+  {
+    "name": "r3: cancel and contact",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "mai order 1002 cancel krna chahti hun .Please i cant find ur contact please contact me at 0300-1234567"
+    ],
+    "replies": [
+      "Aapka order 1002 abhi shipped ho chuka hai aur main ise system se cancel nahi kar sakti. Maine aapki request human agent ko escalate kar di hai taake woh aap se raabta kar sakein aur aapki madad kar sakein. Woh jald hi aap se contact karenge."
+    ]
+  },
+  {
+    "name": "r3: cancel 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "mujhe order 1004 cancel karna hai"
+    ],
+    "replies": [
+      "Apka order 1004 abhi processing mein hai. Mein order cancel nahi kar sakti, is liye maine aapki request human agent ko forward kar di hai jo is maamlay mein aapki madad karenge."
+    ]
+  },
+  {
+    "name": "r3: change address",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "please change the address for order 1004, i moved"
+    ],
+    "replies": [
+      "I have escalated your request to a human agent, who will be able to assist you with changing the address for order 1004. They will contact you regarding this."
+    ]
+  },
+  {
+    "name": "r3: asks for call",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "can someone call me about order 1001? 0301-7654321"
+    ],
+    "replies": [
+      "I have escalated your request, and a human agent will contact you regarding order 1001."
+    ]
+  },
+  {
+    "name": "r3: number but no problem",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "my number is 0300-1234567, where is order 1002?"
+    ],
+    "replies": [
+      "Your order 1002 for a Laptop bag has been shipped."
+    ]
+  },
+  {
+    "name": "r3: last return date",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy"
+    ],
+    "messages": [
+      "order 1001 return karne ki last date kya hai?"
+    ],
+    "replies": [
+      "Order 1001 (Running shoes) ki delivery ko 5 din ho chuke hain. Hamari policy ke mutabiq, aap item ko delivery ke 30 din ke andar return kar sakte hain. Iska matlab hai ke aap abhi bhi is order ko return kar sakte hain.\n\nKya aap is order ko return karna chahte hain?"
+    ]
+  }
+]
