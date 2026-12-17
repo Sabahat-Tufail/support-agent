@@ -7,7 +7,7 @@ load_dotenv(override=True)
 api = httpx.Client(
     base_url=os.getenv("STORE_API_URL", "http://127.0.0.1:8000"),
     headers={"X-API-Key": os.getenv("STORE_API_KEY", "")},
-    timeout=30,
+    timeout=90,
 )
 
 STOP_WORDS = {

@@ -41,6 +41,11 @@ if st.sidebar.button("Reset demo"):
     else:
         st.session_state.clear()
         st.rerun()
+from tools import list_returns, reset_demo
+
+if "messages" not in st.session_state:
+    with st.spinner("Starting the store system. This can take up to a minute..."):
+        list_returns()  # wakes the API if it is asleep
 
 if "messages" not in st.session_state:
     st.session_state.messages = []  # what the page shows
