@@ -1,24 +1,27 @@
-import sqlite3
-
 import streamlit as st
 
-from tools import ensure_tables
+from tools import list_escalations, list_returns
 
 st.title("Escalations")
 st.caption("Cases the agent passed to a human.")
 
-conn = sqlite3.connect("store.db")
-cur = conn.cursor()
-ensure_tables(cur)
-rows = cur.execute(
-    "SELECT id, reason, phone FROM escalations ORDER BY id DESC"
-).fetchall()
-conn.close()
+escalations = list_escalations()
+returns = list_returns()
+if isinstance(escalations, dict) or isinstance(returns, dict):
+    st.error("The store system is not available right now.")
+    st.stop()
 
-st.metric("Total escalations", len(rows))
+st.metric("Total escalations", len(escalations))
 st.table(
     [
-        {"Case": i, "Reason": reason, "Phone": "Saved" if phone else "Not given"}
-        for i, reason, phone in rows
+        {
+            "Case": e["id"],
+            "Reason": e["reason"],
+            "Phone": "Saved" if e["phone_saved"] else "Not given",
+        }
+        for e in escalations
     ]
 )
+
+st.subheader("Returns created")
+st.table([{"Order": r["order_id"], "Reason": r["reason"]} for r in returns])

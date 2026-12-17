@@ -1,10 +1,8 @@
-import os
-import runpy
-
 import streamlit as st
 from google.genai import errors
 
 from agent import langfuse, run_agent
+from tools import reset_demo
 
 MAX_MESSAGES = 15
 
@@ -36,14 +34,13 @@ st.set_page_config(page_title="AI Support Agent", page_icon="🛍️")
 st.title("🛍️ AI Support Agent")
 st.caption("Demo store with fake orders. Try order 1001, 1002, 1003, 1004 or 1005.")
 
-# Create the database the first time the app runs
-if not os.path.exists("store.db"):
-    runpy.run_path("setup_db.py")
-
 if st.sidebar.button("Reset demo"):
-    runpy.run_path("setup_db.py")
-    st.session_state.clear()
-    st.rerun()
+    result = reset_demo()
+    if "error" in result:
+        st.sidebar.error(result["error"])
+    else:
+        st.session_state.clear()
+        st.rerun()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []  # what the page shows

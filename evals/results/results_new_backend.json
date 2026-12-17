@@ -1,0 +1,151 @@
+[
+  {
+    "name": "new: bag arrived, still shipped",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "bhai order 1002 ka laptop bag aj subha hi mil gya tha par tracker abhi bhi shipped dikha rha he"
+    ],
+    "replies": [
+      "Maine aapki ye complaint human agent ko bhej di hai, aur wo jald hi isay check karke aapse rabta karenge."
+    ]
+  },
+  {
+    "name": "new: empty bottle box",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "hey for order 1004 the water bottle box was completely empty when my brother opened it"
+    ],
+    "replies": [
+      "I have forwarded your case to one of our human agents, and they will contact you to look into this further."
+    ]
+  },
+  {
+    "name": "new: shoes 20 days",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "order 1001 ke shoes mujhe 20 din pehle mile thay, refund krna hai"
+    ],
+    "replies": [
+      "Aapki baat aur hamare record mein delivery date ko lekar thoda fark hai (aapne kaha 20 din, hamara system dikha raha hai 5 din). Is wajah se, main aapki request ek human agent ko transfer kar raha hoon jo isey check karke aapki madad karenge. Wo jald hi aapse contact karenge."
+    ]
+  },
+  {
+    "name": "new: headphones not delivered",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "hi checking on order 1003 headphones, rider said it hasnt been delivered yet"
+    ],
+    "replies": [
+      "I have escalated this issue to a human agent, who will be in touch with you shortly to resolve this discrepancy."
+    ]
+  },
+  {
+    "name": "new: angry refund 1003",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "seriously?? order 1003 headphones 250 ke hain aur abhi tk refund kyun nai hua, bakwas service"
+    ],
+    "replies": [
+      "Aapki pareshani ke liye humein afsos hai. Maine aapki complaint escalate kar di hai taake hamara team member is mamlay ko mazeed dekh sake, kyunke order 1003 ki delivery ko 30 din se zyada ho chuke hain. Ek human agent jald hi aap se raabta karega."
+    ]
+  },
+  {
+    "name": "new: angry processing 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "order 1004 ko itna time hogya abhi tk processing hi he, mzaq bna rkha he kya"
+    ],
+    "replies": [
+      "Mujhe afsos hai ke aapko apne order 1004 ke sath pareshani ho rahi hai aur ye processing status mein phansa hua hai. Aapki narazgi bilkul jaiz hai.\n\nMaine aapka mamla hamare human support agent ko escalate kar diya hai taake wo is mamlay ko mazeed dekh saken. Ek agent jald hi aapse raabta karega."
+    ]
+  },
+  {
+    "name": "new: angry transit 1002",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "unbelievable order 1002 is still stuck in transit and i needed this bag yesterday!!"
+    ],
+    "replies": [
+      "I am very sorry to hear that your order is delayed and causing you frustration. I have escalated this issue to a human agent who will be able to look into the shipping status of your order and assist you further. They will be in touch with you shortly."
+    ]
+  },
+  {
+    "name": "new: how to return 1001",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy"
+    ],
+    "messages": [
+      "salam order 1001 waly shoes return krny ka kya tareeqa he"
+    ],
+    "replies": [
+      "Walaikum Assalam! Aap ka order 1001 (Running shoes) 5 din pehle deliver hua hai aur policy ke mutabiq aap ise return kar sakte hain.\n\nKya aap mujhe bata sakte hain ke aap ye shoes return kyun karna chahte hain? Waja batane ke baad main aapse confirmation loonga aur return process shuru kar doonga."
+    ]
+  },
+  {
+    "name": "new: status 1002",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "hey order 1002 ka status bta den pls kab tk ayga"
+    ],
+    "replies": [
+      "Aapka order 1002 (Laptop bag) filhal 'shipped' status mein hai. Ye jald hi aap tak pohanch jayega."
+    ]
+  },
+  {
+    "name": "new: status 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "hi is order 1004 still processing or ready to ship"
+    ],
+    "replies": [
+      "Your order 1004 (Water bottle) is currently still processing."
+    ]
+  }
+]
