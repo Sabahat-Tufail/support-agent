@@ -142,3 +142,6 @@ python -m evals.run_tests round3 run1
 - [x] Streamlit demo
 - [x] Backend with FastAPI and PostgreSQL
 - [ ] LangChain version and comparison
+
+## Demo Video
+**[Watch the demo video](https://drive.google.com/file/d/1Xn7fCkL2yMwvPOleZzYfNVCmANoT9Ge1/view?usp=sharing)**
