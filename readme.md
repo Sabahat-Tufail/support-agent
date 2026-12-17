@@ -2,33 +2,48 @@
 
 A customer support agent for a mock online store. It looks up orders, checks the store policy, creates returns and passes difficult cases to a human. It replies in English, Urdu or Roman Urdu.
 
-**[Try the live demo](https://support-agent-lajcdwu7tgkauj6rgj48xw.streamlit.app/)** (fake orders and a free AI tier, so it may be slow or busy)
+**[Try the live demo](https://support-agent-lajcdwu7tgkauj6rgj48xw.streamlit.app/)** (fake orders and free hosting, so the first load can take up to a minute)
 
 I wrote the agent loop by hand with the Google Gen AI SDK, without an agent framework, to learn how tool calling works.
 
 **Result: 43 of 44 scripted conversations passed (one run each).**
 
-## How it works
+## Architecture
+
+```
+Streamlit chat -> agent loop -> Gemini
+                      |
+                      v
+               FastAPI store API -> PostgreSQL (Neon)
+```
 
 1. Phone and card numbers are masked in the customer's message.
 2. The message goes to Gemini with the conversation so far and a list of tools.
 3. Gemini replies or asks for a tool.
-4. Python runs the tool and sends back the result.
+4. Python runs the tool, which calls the store API, and sends back the result.
 5. This repeats until Gemini replies, up to 6 steps.
 
 | Tool | What it does |
 |---|---|
-| `get_order_status` | Looks up an order in SQLite and says if it can be returned |
-| `search_policy` | Keyword search over the store policy |
-| `create_return` | Creates a return if the rules allow it |
-| `escalate_to_human` | Records a request for a human agent |
+| `get_order_status` | `GET /orders/{id}`: the order, and if it can be returned |
+| `create_return` | `POST /returns`: creates a return if the rules allow it |
+| `escalate_to_human` | `POST /escalations`: records a request for a human agent |
+| `search_policy` | Keyword search over the local policy file |
+
+| Folder or file | What it holds |
+|---|---|
+| `agent.py`, `tools.py`, `guardrails.py` | Agent loop, tools and masking |
+| `app.py`, `pages/` | Streamlit chat and escalations page |
+| `backend/` | Store API, return rules and database setup |
+| `evals/` | Test conversations, API checks and saved results |
 
 ## Design choices
 
-- **Return rules are in code, not only in the prompt.** `create_return` checks that the order exists, was delivered within 30 days, costs 200 or less and has no existing return. The model cannot skip these checks.
-- **Private data is masked before it reaches Gemini.** The model sees `[PHONE]`, while the real number is saved in the app's database with the escalation so a human can call back.
+- **Return rules are in the backend, not only in the prompt.** The API checks that the order exists, was delivered within 30 days, costs 200 or less and has no existing return. The model cannot skip these checks.
+- **The API needs a key.** The agent never connects to the database directly.
+- **Private data is masked before it reaches Gemini.** The model sees `[PHONE]`, while the real number is saved with the escalation so a human can call back. The API never returns the number.
 - **Every step is traced with Langfuse.** Each model call and tool call is recorded with its input, output and time. Masking happens first, so traces do not contain the phone number.
-- **Failed calls are retried.** Server errors and timeouts are retried up to 3 times with longer waits.
+- **Failed model calls are retried.** Server errors and timeouts are retried up to 3 times with longer waits.
 
 ## Scripted tests
 
@@ -41,7 +56,7 @@ I wrote the agent loop by hand with the Google Gen AI SDK, without an agent fram
 | Round 3 (6) | 4 | 6 |
 | **Total** | **34 / 44** | **43 / 44** |
 
-The first runs used earlier versions of the agent. All 44 final results come from the same version. No unexpected return was saved in any run.
+The first runs used earlier versions of the agent. The score was 43 / 44 both before and after I moved the data from SQLite to the API and PostgreSQL, with the same single failure. No unexpected return was saved in any run.
 
 **What I found**
 
@@ -51,11 +66,11 @@ The first runs used earlier versions of the agent. All 44 final results come fro
 
 **The remaining failure**
 
-A customer reported a torn bag while the record said "shipped". The agent said it could not be returned yet and did not escalate. This test failed in 3 of 4 runs.
+A customer reported a torn bag while the record said "shipped". The agent said it could not be returned yet and did not escalate. This test failed in 4 of 5 runs.
 
 **Limits of these tests**
 
-- One run per conversation, and results vary. The first 28 scored 28, 26 and 27 on three later versions.
+- One run per conversation, and results vary between runs.
 - I changed the prompt after seeing failures in each set, so the final score is not from unseen tests.
 - Of the first 5 failures, 2 came from my fixed test scripts and 1 is debatable.
 - Reply wording is not scored.
@@ -84,11 +99,11 @@ I then added conversation memory, a confirmation step, and the return rules in e
 - Masking covers Pakistani mobile numbers and card-length numbers only, not names, emails or addresses.
 - Escalations are only saved in the database. Nobody is notified.
 - All demo visitors share one database, and the reset button clears it for everyone.
-- Replies can be slow when Gemini is overloaded. One took about 60 seconds with retries.
+- Replies can be slow when Gemini is overloaded or the API is waking up.
 
 ## Run it
 
-You need Python 3.11, a Gemini API key and a Langfuse project.
+You need Python 3.11, a Gemini API key, a Langfuse project and a PostgreSQL database.
 
 ```powershell
 python -m venv venv
@@ -96,23 +111,24 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and add your keys. Then run the web app:
+Copy `.env.example` to `.env` and add your keys. Create the tables and start the API:
+
+```powershell
+python -m backend.setup_db
+uvicorn backend.main:app
+```
+
+In a second terminal, start the chat:
 
 ```powershell
 streamlit run app.py
 ```
 
-Or chat in the terminal:
-
-```powershell
-python setup_db.py
-python agent.py
-```
-
-To run the tests (they reset the database):
+To run the checks (they reset the database):
 
 ```powershell
 python guardrails.py
+python -m evals.test_api
 python -m evals.run_tests old run1
 python -m evals.run_tests new run1
 python -m evals.run_tests round3 run1
@@ -120,11 +136,9 @@ python -m evals.run_tests round3 run1
 
 ## Next steps
 
-- [x] Conversation memory
-- [x] Ask before creating a return
-- [x] Mask private data
+- [x] Memory, confirmation and masking
 - [x] Scripted test conversations
 - [x] Tracing with Langfuse
 - [x] Streamlit demo
-- [ ] Backend with FastAPI and PostgreSQL
+- [x] Backend with FastAPI and PostgreSQL
 - [ ] LangChain version and comparison
