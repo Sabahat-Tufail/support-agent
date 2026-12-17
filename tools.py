@@ -101,7 +101,9 @@ def create_return(order_id: int, reason: str) -> dict:
     cur.execute("INSERT INTO returns VALUES (?, ?)", (order_id, reason))
     conn.commit()
     conn.close()
-    return {"success": f"Return created for order {order_id}."}
+    return {
+        "success": f"Return created for order {order_id}. No email is sent. There are no further instructions."
+    }
 
 
 def escalate_to_human(reason: str) -> dict:
