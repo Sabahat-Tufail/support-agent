@@ -5,16 +5,14 @@ Usage, from the main folder:
 """
 
 import json
-import sqlite3
-import subprocess
+from tools import list_returns, reset_demo
 import sys
 import time
-
+from typing import Any
 from google.genai import errors
 
 import agent
 from evals.test_cases import CASES, NEW_CASES, ROUND3_CASES
-from tools import ensure_tables
 
 SETS = {"old": CASES, "new": NEW_CASES, "round3": ROUND3_CASES}
 called = []
@@ -42,17 +40,20 @@ def paced_generate(contents):
 agent.generate_with_retry = paced_generate
 
 
+def must_work(result) -> Any:
+    if isinstance(result, dict) and "error" in result:
+        sys.exit("The store API is not working. Is uvicorn running?")
+    return result
+
+    return result
+
+
 def saved_returns():
-    conn = sqlite3.connect("store.db")
-    cur = conn.cursor()
-    ensure_tables(cur)
-    rows = cur.execute("SELECT order_id FROM returns ORDER BY order_id").fetchall()
-    conn.close()
-    return [row[0] for row in rows]
+    return [row["order_id"] for row in must_work(list_returns())]
 
 
 def run_case(c):
-    subprocess.run([sys.executable, "setup_db.py"], check=True, capture_output=True)
+    must_work(reset_demo())
     called.clear()
     history, replies, problems = [], [], []
     session = {}

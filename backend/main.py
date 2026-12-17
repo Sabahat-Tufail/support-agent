@@ -72,3 +72,13 @@ def create_escalation(request: EscalationRequest):
 def reset():
     reset_database()
     return {"success": "Demo data reset."}
+
+
+class PhoneRequest(BaseModel):
+    phone: str
+
+
+@app.patch("/escalations/{escalation_id}")
+def update_phone(escalation_id: int, request: PhoneRequest):
+    store.set_phone(escalation_id, request.phone)
+    return {"success": "Phone saved."}

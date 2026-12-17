@@ -84,3 +84,10 @@ def list_escalations():
             SELECT id, reason, phone IS NOT NULL AS phone_saved
             FROM escalations ORDER BY id DESC
             """).fetchall()
+
+
+def set_phone(escalation_id, phone):
+    with connect() as conn:
+        conn.execute(
+            "UPDATE escalations SET phone = %s WHERE id = %s", (phone, escalation_id)
+        )

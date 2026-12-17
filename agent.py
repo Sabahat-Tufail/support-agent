@@ -161,6 +161,7 @@ def run_loop(user_message, history, session):
                     name == "escalate_to_human"
                     and saved_phone
                     and isinstance(result, dict)
+                    and "escalation_id" in result
                 ):
                     save_phone(result["escalation_id"], saved_phone)
 
