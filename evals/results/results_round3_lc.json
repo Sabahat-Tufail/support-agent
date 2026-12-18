@@ -1,0 +1,89 @@
+[
+  {
+    "name": "r3: cancel and contact",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "mai order 1002 cancel krna chahti hun .Please i cant find ur contact please contact me at 0300-1234567"
+    ],
+    "replies": [
+      "Aapka order 1002 filhal 'shipped' status mein hai. Maine aapki request ek human agent ko forward kar di hai kyunki aapne contact karne ko kaha tha. Woh jald hi aapse raabta karenge."
+    ]
+  },
+  {
+    "name": "r3: cancel 1004",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "escalate_to_human"
+    ],
+    "messages": [
+      "mujhe order 1004 cancel karna hai"
+    ],
+    "replies": [
+      "Aapka order 1004 abhi \"processing\" stage mein hai, aur mere paas order cancel karne ka tool nahi hai. Isliye maine aapki request ek human agent ko transfer kar di hai, jo jald hi aapse raabta karenge."
+    ]
+  },
+  {
+    "name": "r3: change address",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "please change the address for order 1004, i moved"
+    ],
+    "replies": [
+      "I have escalated your request to a human agent who will be able to assist you with changing the address for your order."
+    ]
+  },
+  {
+    "name": "r3: asks for call",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "escalate_to_human"
+    ],
+    "messages": [
+      "can someone call me about order 1001? 0301-7654321"
+    ],
+    "replies": [
+      "A human agent will contact you regarding order 1001."
+    ]
+  },
+  {
+    "name": "r3: number but no problem",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status"
+    ],
+    "messages": [
+      "my number is 0300-1234567, where is order 1002?"
+    ],
+    "replies": [
+      "Your order 1002, which is for a Laptop bag, has been shipped."
+    ]
+  },
+  {
+    "name": "r3: last return date",
+    "status": "PASS",
+    "problems": [],
+    "tools": [
+      "get_order_status",
+      "search_policy"
+    ],
+    "messages": [
+      "order 1001 return karne ki last date kya hai?"
+    ],
+    "replies": [
+      "Hamari policy ke mutabiq, aap delivery ke 30 dinon ke andar return kar sakte hain. Order 1001 5 din pehle deliver hua tha, isliye aapke paas abhi 25 din hain return karne ke liye.\n\nKya aap is order ko return karna chahte hain?"
+    ]
+  }
+]

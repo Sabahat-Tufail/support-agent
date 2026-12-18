@@ -6,12 +6,19 @@ Usage, from the main folder:
 
 import json
 from tools import list_returns, reset_demo
-import sys
+import sys, os
 import time
 from typing import Any
 from google.genai import errors
 
 import agent
+
+AGENT = os.getenv("AGENT", "manual")
+if AGENT == "lc":
+    import agent_lc as target
+else:
+    target = agent
+
 from evals.test_cases import CASES, NEW_CASES, ROUND3_CASES
 
 SETS = {"old": CASES, "new": NEW_CASES, "round3": ROUND3_CASES}
@@ -26,10 +33,17 @@ def logged(name, func):
     return wrapper
 
 
-for name, func in list(agent.TOOLS.items()):
-    agent.TOOLS[name] = logged(name, func)
+if AGENT == "manual":
+    for name, func in list(agent.TOOLS.items()):
+        agent.TOOLS[name] = logged(name, func)
 
-original_generate = agent.generate_with_retry
+    original_generate = agent.generate_with_retry
+
+    def paced_generate(contents):
+        time.sleep(4.5)
+        return original_generate(contents)
+
+    agent.generate_with_retry = paced_generate
 
 
 def paced_generate(contents):
@@ -45,7 +59,13 @@ def must_work(result) -> Any:
         sys.exit("The store API is not working. Is uvicorn running?")
     return result
 
-    return result
+
+def lc_tools(history):
+    names = []
+    for m in history:
+        for call in getattr(m, "tool_calls", None) or []:
+            names.append(call["name"])
+    return names
 
 
 def saved_returns():
@@ -60,13 +80,15 @@ def run_case(c):
     status = None
     try:
         for message in c["messages"]:
-            reply, history = agent.run_agent(message, history, session)
+            reply, history = target.run_agent(message, history, session)
             replies.append(reply)
     except (RuntimeError, errors.APIError) as e:
         status = "ERROR"
         problems.append(f"server: {e}")
     except Exception as e:
         problems.append(f"agent crashed: {e}")
+    if AGENT == "lc":
+        called.extend(lc_tools(history))
 
     if status is None:
         for tool in c["must_call"]:
