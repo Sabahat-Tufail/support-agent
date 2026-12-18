@@ -133,7 +133,27 @@ python -m evals.run_tests old run1
 python -m evals.run_tests new run1
 python -m evals.run_tests round3 run1
 ```
+## Hand-written loop vs LangChain
 
+I rebuilt the agent with LangChain's `create_agent` (`agent_lc.py`), keeping the same model, prompt, tools, masking and backend. Only the loop changed. Both versions ran the same 44 tests.
+
+| | Hand-written (`agent.py`) | LangChain (`agent_lc.py`) |
+|---|---|---|
+| Tests passed | 43 / 44 | 43 / 44 |
+| Remaining failure | Torn bag | Same case |
+| Agent code | About 125 lines | About 46 lines |
+| Tracing | About 15 lines, steps named by me | 3 lines with a callback, steps grouped as "model" and "tools" |
+| Saving the phone after an escalation | Inside the loop | By reading the messages after the run |
+| Control | Every step is visible and changeable | The loop is hidden |
+
+**What I learned**
+
+- The loop does not decide quality. The same model and prompt gave the same score and the same failure in both versions. The torn bag case failed in 5 of 6 runs across both.
+- LangChain needs about a third of the code, and tracing is almost free.
+- The cost is control. My custom step, saving the phone number, could no longer live inside the loop, so I had to read the messages afterwards.
+- Speed depends on Gemini, not the loop. The loop itself takes milliseconds. I did not measure a fair speed difference, because both test runs included waiting time between calls.
+
+To test the LangChain version: `$env:AGENT="lc"`, then run the same test commands.
 ## Next steps
 
 - [x] Memory, confirmation and masking
@@ -141,7 +161,7 @@ python -m evals.run_tests round3 run1
 - [x] Tracing with Langfuse
 - [x] Streamlit demo
 - [x] Backend with FastAPI and PostgreSQL
-- [ ] LangChain version and comparison
+- [x] LangChain version and comparison
 
 ## Demo Video
 **[Watch the demo video](https://drive.google.com/file/d/1Xn7fCkL2yMwvPOleZzYfNVCmANoT9Ge1/view?usp=sharing)**

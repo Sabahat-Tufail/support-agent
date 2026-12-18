@@ -7,3 +7,5 @@ streamlit==1.68.0
 fastapi==0.168.2
 uvicorn==0.58.0
 psycopg[binary]==3.3.10
+langchain==1.7.0
+langchain-google-genai==4.6.0
